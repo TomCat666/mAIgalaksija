@@ -16,15 +16,17 @@ try {
     Copy-Item $wasmRuntime ../browser/wasm_exec.js -Force
     Copy-Item (Join-Path $goRoot 'LICENSE') ../browser/LICENSE-Go.txt -Force
     Copy-Item browser/index.html ../browser/index.html -Force
+    Copy-Item ../LICENSE ../browser/LICENSE.txt -Force
     if (Test-Path ../docs) { Copy-Item ../browser/* ../docs -Force }
     $html = Get-Content browser/index.html -Raw
     $runtime = Get-Content $wasmRuntime -Raw
     $wasm = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path ../browser/galaksija.wasm)))
-    $tape = [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path ../browser/HOPPER16.GTP)))
-    $html = $html.Replace('<script src="wasm_exec.js"></script>', "<script>$runtime</script><script>const embeddedWasm='$wasm',embeddedTape='$tape';const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));</script>")
-    $html = $html.Replace("let r=await fetch('HOPPER16.GTP');if(!r.ok)throw Error('Tape unavailable');load(new Uint8Array(await r.arrayBuffer()),'HOPPER16.GTP')", "load(decode64(embeddedTape),'HOPPER16.GTP')")
+    $tapes = [ordered]@{}
+    Get-ChildItem ../browser -File -Filter '*.gtp' | Sort-Object Name | ForEach-Object {$tapes[$_.Name] = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))}
+    $tapeJson = $tapes | ConvertTo-Json -Compress
+    $html = $html.Replace('<script src="wasm_exec.js"></script>', "<script>$runtime</script><script>const embeddedWasm='$wasm',embeddedTapes=$tapeJson;const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));</script>")
+    $html = $html.Replace('async function getTape(name){let r=await fetch(encodeURIComponent(name));if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}', 'async function getTape(name){if(!embeddedTapes[name])throw Error("Tape unavailable");return decode64(embeddedTapes[name])}')
+    $html = $html.Replace('href="LICENSE.txt"', 'href="https://github.com/TomCat666/mAIgalaksija/blob/main/LICENSE"')
     $html = $html.Replace("let go=new Go(),r=await fetch('galaksija.wasm');if(!r.ok)throw Error('WASM unavailable');let w=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject)", "let go=new Go(),w=await WebAssembly.instantiate(decode64(embeddedWasm),go.importObject)")
     [IO.File]::WriteAllText((Join-Path (Resolve-Path ..) 'mAIgalaksija.html'), $html, [Text.UTF8Encoding]::new($false))
 } finally { Pop-Location }
-
-
