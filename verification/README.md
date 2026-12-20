@@ -20,3 +20,5 @@ Browser sound was enabled with a real pointer click; the AudioContext entered ru
 
 
 Update: 48 KB (2800h–E7FFh) and flat 54 KB (2800h–FFFFh) RAM boundary tests pass. The Windows paint path no longer clears the display rectangle before presenting a frame. A native capture confirms the centered Hopper picture. The ROM SAVE audio regression also passes.
+
+The owner confirmed that the updated native display and speaker output work correctly.
