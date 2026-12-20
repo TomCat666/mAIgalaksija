@@ -1,0 +1,56 @@
+# mAIgalaksija
+
+**[Play online](https://tomcat666.github.io/mAIgalaksija/)** — hosted on GitHub Pages.
+
+Portable Galaksija emulator for Windows and the browser. The original Galaksija and Galaksija Plus use a shared deterministic Z80 and hardware model.
+
+## Windows
+
+Run `mAIgalaksija.exe` directly. No installer, DirectX wrapper, SDL, graphics framework or runtime installation is needed. The program presents the framebuffer through Win32 GDI and plays the mono emulated sound through Windows waveOut.
+
+- File → Open tape loads and starts a `.GTP` or compatible `.WAV` image. A file can also be supplied as a command-line argument.
+- Machine → Reset, Pause / Resume, Toggle sound, 6 KB RAM, 22 KB RAM, 48 KB RAM, 54 KB RAM, or Galaksija Plus.
+- The default configuration has RAM from 2800h to 7FFFh, suitable for Hopper 16K. Choose 6 KB for an original machine.
+- Physical keyboard mapping includes letters, numbers, arrows, Space, Enter, Shift, Escape/Pause (Break), Backspace (Delete), Tab (List) and Alt (Repeat).
+
+For Hopper, choose 22 KB, open `browser/HOPPER16.GTP`, press Space and use arrows. The original `browser/HOPPER.GTP` also works with the 6 KB setting.
+
+## Browser
+
+Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and Hopper 16K, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Click Hopper 16K to load the embedded game, then Space. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
+
+The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
+
+## Timing and hardware
+
+- 3,072,000 Z80 T-states per second; 192 T-states per scanline; 320 scanlines per 50 Hz frame; two pixels per T-state.
+- CPU memory and I/O activity, refresh addresses, character-generator row selection, A7 forcing, the video shifter and interrupt-acknowledge WAIT are evaluated by the same machine clock. Each frame is the actual beam output, including borders internally. Both frontends present a centered 320 × 320 view.
+- Cassette output uses latch bits 6 and 2. The speaker monitor uses writes to 2038h–203Fh, suppressing the video-latch row transitions that previously produced an audible raster buzz. The selected level changes are timestamped in CPU T-states and converted to mono PCM. This is a speaker-monitoring convention rather than an electrical model of writes to all mirror addresses.
+- Plus mode maps its ROM C at E000h and has RAM through DFFFh. Latch bit 1 selects raw bitmap data on the refresh-bus video shifter, and the A7 clamp applies across the Plus RAM. Its AY-3-8910 runs from the 1.536 MHz clock with three tone generators, noise, envelope and logarithmic volume approximation.
+
+The timing model has been tested with the supplied Hopper 16K and the original Hopper, as well as BASIC GRAPH/PLOT on Plus. It still needs more compatibility tests with other timing-sensitive programs and measurements against physical machines. In particular, the exact undocumented base-machine interrupt pulse duration and the PSG analog output characteristics are modeled assumptions; the AY volume curve is approximate.
+
+## Source and build
+
+The Go sources are in `source/`. Go 1.24 or newer is required for rebuilding the executables. The portable core and CPU source are included alongside their MIT licenses. No third-party graphics library is used in the frontends.
+
+From PowerShell in `source/`:
+
+```powershell
+.\build.ps1
+ go test -v ./machine
+ go test ./core/...
+```
+
+The script rebuilds the native executable, browser WASM files and self-contained HTML. The release was compiled for Windows x64; the browser target uses WebAssembly.
+
+## Attribution
+
+- Machine core adapted from [Vremeplov](https://github.com/mtrisic/vremeplov), commit `b2a39f5c8cf186cd13fc84db48c583f02a48fd16`, by Mladen Trišić (MIT). Its [gozilog](https://github.com/mtrisic/gozilog) v1.1.1 Z80 core is included under MIT as well.
+- Hardware references include [MAME Galaksija driver](https://github.com/mamedev/mame/blob/master/src/mame/sfrj/galaxy.cpp) and the [Galaksija ROM C listing](https://github.com/DigitalVS/Galaksija-Resources/blob/main/ROM%20Source/ROM-C.asm). The native and browser frontends and Plus extension here were written for mAIgalaksija.
+- [Hopper](https://github.com/TomCat666/galaksija-hopper) is supplied by the user. The included Hopper 16K is the attached tape file.
+- Historical ROM images and their provenance are documented under `source/roms/PROVENANCE.md`. The firmware images have no explicit license in the preservation repository.
+
+See `verification/` for captured Windows and browser output and the Plus graphics comparison.
+
+

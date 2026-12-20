@@ -1,0 +1,8 @@
+go 1.24
+use (
+ .
+ ./core
+ ./roms
+)
+replace github.com/mtrisic/gozilog => ./gozilog
+
