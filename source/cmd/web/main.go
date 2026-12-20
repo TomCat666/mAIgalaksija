@@ -53,8 +53,8 @@ func main() {
 		return nil
 	})
 	bind("galStep", func(_ js.Value, args []js.Value) any {
-		m.RunFrame()
-		m.Frame(frame)
+		m.RunDisplayFrame()
+		m.DisplayFrame(frame)
 		for i, v := range frame {
 			p := i * 4
 			c := v * 255
@@ -75,4 +75,3 @@ func main() {
 	js.Global().Call("galReady")
 	select {}
 }
-

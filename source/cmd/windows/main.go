@@ -129,7 +129,7 @@ func paintTo(dc uintptr) {
 	gdi.NewProc("StretchDIBits").Call(dc, uintptr((w-dw)/2), uintptr((h-dh)/2), uintptr(dw), uintptr(dh), 64, 0, 320, core.FrameHeight, ptr(&pixels[0]), ptr(&bitmap), 0, 0xCC0020)
 }
 func draw() {
-	m.Frame(frame)
+	m.DisplayFrame(frame)
 	for i, v := range frame {
 		pixels[i] = uint32(v) * 0xFFFFFF
 	}
@@ -209,7 +209,7 @@ func tick() {
 	elapsed += d
 	n := 0
 	for elapsed >= 20*time.Millisecond && n < 5 {
-		m.RunFrame()
+		m.RunDisplayFrame()
 		samples := m.RenderAudio(48000)
 		if audio != nil && !muted {
 			audio.push(samples)

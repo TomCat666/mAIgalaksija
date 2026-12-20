@@ -147,13 +147,15 @@ type Machine struct {
 	tstates uint64
 
 	// Video pipeline state.
-	shreg       byte // 74LS166 model; bit 0 is the next (leftmost) pixel
-	charCode    byte // data-bus byte captured on the first refresh T-state
-	prevRfsh    bool // previous tick was a refresh T-state
-	intAsserted bool
-	back, front []byte // FrameWidth*FrameHeight luminance buffers
-	frameSeq    uint64
-	sink        FrameSink
+	shreg                            byte // 74LS166 model; bit 0 is the next (leftmost) pixel
+	charCode                         byte // data-bus byte captured on the first refresh T-state
+	prevRfsh                         bool // previous tick was a refresh T-state
+	intAsserted                      bool
+	back, front                      []byte // FrameWidth*FrameHeight luminance buffers
+	display                          []byte // completed presentation frame, captured after the overscan interval
+	displayReady, displaySawExtended bool
+	frameSeq                         uint64
+	sink                             FrameSink
 }
 
 // New constructs a powered-on Machine. The CPU starts at PC=0 (ROM A's
@@ -193,6 +195,7 @@ func New(cfg Config) (*Machine, error) {
 		ramSize: size,
 		back:    make([]byte, FrameWidth*FrameHeight),
 		front:   make([]byte, FrameWidth*FrameHeight),
+		display: make([]byte, FrameWidth*FrameHeight),
 	}
 	copy(m.romA[:], cfg.ROMA)
 	copy(m.chargen[:], cfg.Chargen)
@@ -248,6 +251,7 @@ func (m *Machine) MemWrite(addr uint16, data byte) {
 			if m.sndEnabled && addr&0xFFC0 == 0x2000 {
 				m.soundLatch(data)
 			}
+			m.noteVideoRow(addr, data)
 			m.latch = data
 		}
 	default:

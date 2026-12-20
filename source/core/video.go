@@ -40,6 +40,63 @@ func (m *Machine) Frame(dst []byte) uint64 {
 	return m.frameSeq
 }
 
+// PresentationPhase is the number of scanlines after the nominal frame boundary
+// at which the presentation frame is completed. Long raster programs may still
+// be drawing the preceding game image during these first scanlines.
+const presentationPhase = 32
+const extendedVideoLine = 280
+
+// DisplayFrame returns a coherent image for a host display. Ordinary raster
+// programs retain their original vertical position. If the video ISR draws
+// into the bottom overscan, the picture is moved up 32 lines; its tail is
+// taken from the following nominal frame so it never wraps around to the top.
+// This affects presentation only: CPU, refresh, interrupts and Frame are unchanged.
+func (m *Machine) DisplayFrame(dst []byte) {
+	if !m.displayReady {
+		m.Frame(dst)
+		return
+	}
+	copy(dst, m.display)
+}
+
+// RunDisplayFrame advances to the next completed presentation raster. After
+// the initial partial frame, consecutive calls consume 61,440 T-states each
+// subject to normal instruction-boundary overshoot.
+func (m *Machine) RunDisplayFrame() {
+	phase := uint64(presentationPhase * TstatesPerLine)
+	delta := (phase + TstatesPerFrame - m.tstates%TstatesPerFrame) % TstatesPerFrame
+	m.RunTstates(delta + 1)
+}
+
+// noteVideoRow observes the video latch, rather than detecting lit pixels, so
+// black game rows do not make a tall display jump between positions.
+func (m *Machine) noteVideoRow(addr uint16, data byte) {
+	if addr&0x40 == 0 {
+		return
+	} // dedicated cassette-output address window
+	row := (data >> 2) & 15
+	if !(row > 0 && row < 14) && !(m.plus && data&2 != 0) {
+		return
+	}
+	line := (m.tstates % TstatesPerFrame) / TstatesPerLine
+	if line >= extendedVideoLine || line < presentationPhase {
+		m.displaySawExtended = true
+	}
+}
+
+func (m *Machine) captureDisplay() {
+	split := presentationPhase * FrameWidth
+	if m.displaySawExtended {
+		copy(m.display, m.front[split:])
+		copy(m.display[len(m.display)-split:], m.back[:split])
+	} else {
+		copy(m.display[:split], m.back[:split])
+		copy(m.display[split:], m.front[split:])
+	}
+	m.displayReady = true
+	m.displaySawExtended = false
+}
+
 // glyphIndex maps a video-RAM character code to the chargen glyph index.
 // Only 7 data-bus lines reach the chargen ROM and the unconnected one is
 // D6 (verified against the ROM image; AGENTS.md log 9): A6 comes from D7,
@@ -67,6 +124,10 @@ func (m *Machine) Tick(addr uint16, data int16, pins z80.Pins) int {
 		if m.sink != nil {
 			m.sink(m.front, m.frameSeq)
 		}
+	}
+
+	if ft == presentationPhase*TstatesPerLine && t >= TstatesPerFrame {
+		m.captureDisplay()
 	}
 
 	// Emit two pixels at the beam position. The shift register outputs

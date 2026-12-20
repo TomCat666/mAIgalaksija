@@ -33,13 +33,15 @@ type Snapshot struct {
 	TapeOrigin  uint64
 	TapePlaying bool
 
-	ShReg       byte
-	CharCode    byte
-	PrevRfsh    bool
-	IntAsserted bool
-	Back        []byte
-	Front       []byte
-	FrameSeq    uint64
+	ShReg                            byte
+	CharCode                         byte
+	PrevRfsh                         bool
+	IntAsserted                      bool
+	Back                             []byte
+	Front                            []byte
+	FrameSeq                         uint64
+	Display                          []byte
+	DisplayReady, DisplaySawExtended bool
 }
 
 // Snapshot captures the current machine state.
@@ -63,6 +65,7 @@ func (m *Machine) Snapshot() *Snapshot {
 		Back:        append([]byte(nil), m.back...),
 		Front:       append([]byte(nil), m.front...),
 		FrameSeq:    m.frameSeq,
+		Display:     append([]byte(nil), m.display...), DisplayReady: m.displayReady, DisplaySawExtended: m.displaySawExtended,
 	}
 	if m.tape != nil {
 		s.Tape = &TapeSchedule{
@@ -118,6 +121,11 @@ func (m *Machine) Restore(s *Snapshot) error {
 	copy(m.back, s.Back)
 	copy(m.front, s.Front)
 	m.frameSeq = s.FrameSeq
+	m.displayReady = len(s.Display) == len(m.display) && s.DisplayReady
+	m.displaySawExtended = s.DisplaySawExtended
+	if m.displayReady {
+		copy(m.display, s.Display)
+	}
 	if m.histEnabled && !m.histReplaying {
 		m.HistoryRebase()
 	}

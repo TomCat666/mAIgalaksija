@@ -17,14 +17,14 @@ For Hopper, choose 22 KB, open `browser/HOPPER16.GTP`, press Space and use arrow
 
 ## Browser
 
-Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and six included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose ALIENWAV, ALIENWS, HOPPER16, RALLY, ROOFHOP2 or TIDE from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
+Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and seven included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose ABYSS, ALIENWAV, ALIENWS, HOPPER16, RALLY, ROOFHOP2 or TIDE from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
 
 The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
 
 ## Timing and hardware
 
 - 3,072,000 Z80 T-states per second; 192 T-states per scanline; 320 scanlines per 50 Hz frame; two pixels per T-state.
-- CPU memory and I/O activity, refresh addresses, character-generator row selection, A7 forcing, the video shifter and interrupt-acknowledge WAIT are evaluated by the same machine clock. Each frame is the actual beam output, including borders internally. Both frontends present a centered 320 × 320 view.
+- CPU memory and I/O activity, refresh addresses, character-generator row selection, A7 forcing, the video shifter and interrupt-acknowledge WAIT are evaluated by the same machine clock. Each frame is the actual beam output, including borders internally. Both frontends present a centered 320 × 320 view. Extended raster programs (such as the 249-line Abyss playfield) are captured across the nominal frame boundary and shown 32 lines higher, retaining their full image without changing CPU or interrupt timing.
 - Cassette output uses latch bits 6 and 2. The speaker monitor uses writes to 2038h–203Fh, suppressing the video-latch row transitions that previously produced an audible raster buzz. The selected level changes are timestamped in CPU T-states and converted to mono PCM. This is a speaker-monitoring convention rather than an electrical model of writes to all mirror addresses.
 - Plus mode maps its ROM C at E000h and has RAM through DFFFh. Latch bit 1 selects raw bitmap data on the refresh-bus video shifter, and the A7 clamp applies across the Plus RAM. Its AY-3-8910 runs from the 1.536 MHz clock with three tone generators, noise, envelope and logarithmic volume approximation.
 
@@ -56,4 +56,5 @@ See `verification/` for captured Windows and browser output and the Plus graphic
 
 
 The emulator source is licensed under the [MIT License](LICENSE), including the upstream copyright notices. Historical ROMs and game files retain their respective rights.
+
 

@@ -22,3 +22,5 @@ Browser sound was enabled with a real pointer click; the AudioContext entered ru
 Update: 48 KB (2800h–E7FFh) and flat 54 KB (2800h–FFFFh) RAM boundary tests pass. The Windows paint path no longer clears the display rectangle before presenting a frame. A native capture confirms the centered Hopper picture. The ROM SAVE audio regression also passes.
 
 The owner confirmed that the updated native display and speaker output work correctly.
+
+ABYSS uses 83 groups of three scanlines (249 bitmap scanlines, plus its HUD). The extended-frame test verifies every one of those 249 lines is present and no pixels from the playfield wrap to the top, across twelve successive frames using the same presentation call as both frontends. The stock BASIC raster position test also passes. See abyss-extended.png for the full captured raster.
