@@ -17,7 +17,7 @@ For Hopper, choose 22 KB, open `browser/HOPPER16.GTP`, press Space and use arrow
 
 ## Browser
 
-Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and six included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose ALIENWAV, ALIENWS, HOPPER16, RALLY, ROOFHOP2 or TIDE from Load game. Each game loads and runs automatically. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
+Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and six included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose ALIENWAV, ALIENWS, HOPPER16, RALLY, ROOFHOP2 or TIDE from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
 
 The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
 
@@ -56,3 +56,4 @@ See `verification/` for captured Windows and browser output and the Plus graphic
 
 
 The emulator source is licensed under the [MIT License](LICENSE), including the upstream copyright notices. Historical ROMs and game files retain their respective rights.
+
