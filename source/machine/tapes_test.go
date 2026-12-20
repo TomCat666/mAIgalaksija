@@ -8,7 +8,7 @@ import (
 )
 
 func TestIncludedTapes(t *testing.T) {
-	for _, name := range []string{"ABYSS.GTP", "ALIENWAV.GTP", "ALIENWS.GTP", "HOPPER16.GTP", "RALLY.GTP", "ROOFHOP2.GTP", "SKIER.GTP", "TIDE.GTP"} {
+	for _, name := range []string{"Abyss.gtp", "Alien Wave.gtp", "Alien Wave Small.gtp", "Hopper 16k.gtp", "Rally Days.gtp", "Roof Hopper.gtp", "Skier.gtp", "Night Tide.gtp"} {
 		t.Run(name, func(t *testing.T) {
 			data, err := os.ReadFile(filepath.Join("..", "..", "browser", name))
 			if err != nil {

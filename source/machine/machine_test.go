@@ -18,7 +18,7 @@ func TestHopper16(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	b, e := os.ReadFile("../../browser/HOPPER16.GTP")
+	b, e := os.ReadFile("../../browser/Hopper 16k.gtp")
 	if e != nil {
 		t.Fatal(e)
 	}

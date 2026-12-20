@@ -13,11 +13,11 @@ Run `mAIgalaksija.exe` directly. No installer, DirectX wrapper, SDL, graphics fr
 - The default configuration has RAM from 2800h to 7FFFh, suitable for Hopper 16K. Choose 6 KB for an original machine.
 - Physical keyboard mapping includes letters, numbers, arrows, Space, Enter, Shift, Escape/Pause (Break), Backspace (Delete), Tab (List) and Alt (Repeat).
 
-For Hopper, choose 22 KB, open `browser/HOPPER16.GTP`, press Space and use arrows. The original `browser/HOPPER.GTP` also works with the 6 KB setting.
+For Hopper, choose 22 KB, open `browser/Hopper 16k.gtp`, press Space and use arrows. The original `browser/HOPPER.GTP` also works with the 6 KB setting.
 
 ## Browser
 
-Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and seven included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose ABYSS, ALIENWAV, ALIENWS, HOPPER16, RALLY, ROOFHOP2 or TIDE from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
+Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and seven included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose Abyss, Alien Wave, Alien Wave Small, Hopper 16k, Night Tide, Rally Days, Roof Hopper or Skier from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
 
 The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
 

@@ -11,7 +11,7 @@ func TestAbyssExtendedRaster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data, err := os.ReadFile("../../browser/ABYSS.GTP")
+	data, err := os.ReadFile("../../browser/Abyss.gtp")
 	if err != nil {
 		t.Fatal(err)
 	}
