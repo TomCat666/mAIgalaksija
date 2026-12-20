@@ -11,10 +11,10 @@ function page() {
   const elements = new Map(), events = [], pressed = new Set();
   function element() {
     const result = {
-      hidden: false, value: '', dataset: {}, listeners: new Map(),
+      hidden: false, value: '', dataset: {}, children: [], listeners: new Map(),
       classList: { add() {}, remove() {}, toggle() {} },
       style: { setProperty() {} },
-      setAttribute() {}, append() {}, blur() {}, setPointerCapture() {},
+      setAttribute() {}, append(...children) {this.children.push(...children)}, blur() {}, setPointerCapture() {},
       getBoundingClientRect: () => ({ left: 0, top: 0, width: 160, height: 160 }),
       getContext: () => ({ createImageData: () => ({ data: new Uint8Array(320 * 320 * 4) }) }),
       addEventListener(type, handler) { this.listeners.set(type, handler); },
@@ -67,4 +67,23 @@ test('left display half fires in joystick mode; right half does not',()=>{
   send('screen','pointerdown',2,140,80);assert.equal(pressed.size,0);
   send('screen','pointerdown',3,20,80);assert.deepEqual([...pressed],['SPACE']);
   send('screen','pointerup',3);assert.equal(pressed.size,0);
+});
+
+test('keyboard has a wide spacebar and inverted-T cursor cluster; holding keys does not open a menu',()=>{
+  const {get,pressed}=page();
+  const keyboard=get('keyboard'), gameRow=keyboard.children.at(-1);
+  assert.equal(gameRow.className,'game-key-row');
+  const [space,cluster]=gameRow.children;
+  assert.equal(space.dataset.key,'SPACE');assert.match(space.className,/spacebar/);
+  assert.equal(cluster.className,'cursor-cluster');
+  assert.deepEqual(cluster.children.map(b=>b.dataset.key),['UP','LEFT','DOWN','RIGHT']);
+  const [up]=cluster.children;
+  up.onpointerdown({button:0,pointerId:1,preventDefault(){}});
+  space.onpointerdown({button:0,pointerId:2,preventDefault(){}});
+  assert.deepEqual([...pressed].sort(),['SPACE','UP']);
+  for(const area of [keyboard,get('display')])for(const event of ['contextmenu','selectstart','dragstart']){
+    let prevented=false;area.listeners.get(event)({preventDefault(){prevented=true}});assert.equal(prevented,true);
+  }
+  assert.deepEqual([...pressed].sort(),['SPACE','UP']);
+  up.onpointerup({pointerId:1});space.onpointerup({pointerId:2});assert.equal(pressed.size,0);
 });
