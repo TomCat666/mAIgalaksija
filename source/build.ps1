@@ -25,7 +25,7 @@ try {
     Get-ChildItem ../browser -File -Filter '*.gtp' | Sort-Object Name | ForEach-Object {$tapes[$_.Name] = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))}
     $tapeJson = $tapes | ConvertTo-Json -Compress
     $html = $html.Replace('<script src="wasm_exec.js"></script>', "<script>$runtime</script><script>const embeddedWasm='$wasm',embeddedTapes=$tapeJson;const decode64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));</script>")
-    $html = $html.Replace('async function getTape(name){let r=await fetch(encodeURIComponent(name));if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}', 'async function getTape(name){if(!embeddedTapes[name])throw Error("Tape unavailable");return decode64(embeddedTapes[name])}')
+    $html = $html.Replace('async function getTape(name){let r=await fetch(encodeURIComponent(name),{cache:''no-cache''});if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}', 'async function getTape(name){if(!embeddedTapes[name])throw Error("Tape unavailable");return decode64(embeddedTapes[name])}')
     $html = $html.Replace('href="LICENSE.txt"', 'href="https://github.com/TomCat666/mAIgalaksija/blob/main/LICENSE"')
     $html = $html.Replace("let go=new Go(),r=await fetch('galaksija.wasm');if(!r.ok)throw Error('WASM unavailable');let w=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject)", "let go=new Go(),w=await WebAssembly.instantiate(decode64(embeddedWasm),go.importObject)")
     [IO.File]::WriteAllText((Join-Path (Resolve-Path ..) 'mAIgalaksija.html'), $html, [Text.UTF8Encoding]::new($false))

@@ -5,7 +5,7 @@
 /* Larger game keys and a conventional inverted-T cursor cluster. */
 .keyboard,.keyboard button,.game-control,.game-control *,#screen{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}.game-key-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:5px}.spacebar{flex:1;max-width:none;min-height:62px;font-size:17px;font-weight:600}.cursor-cluster{display:grid;grid-template-columns:repeat(3,clamp(48px,8vw,66px));grid-template-rows:repeat(2,clamp(48px,8vw,62px));grid-template-areas:". up ." "left down right";gap:5px;flex-shrink:0}.cursor-key{width:100%;height:100%;max-width:none;padding:0;font-size:24px;font-weight:600}.cursor-key[data-key=UP]{grid-area:up}.cursor-key[data-key=LEFT]{grid-area:left}.cursor-key[data-key=DOWN]{grid-area:down}.cursor-key[data-key=RIGHT]{grid-area:right}@media(max-width:600px){.game-key-row{gap:8px}.spacebar{min-height:56px;font-size:16px}.cursor-cluster{gap:4px}.cursor-key{font-size:23px}}
 </style></head><body><main><header><h1>mAIgalaksija</h1><span class="status" id="status" role="status">Starting emulator…</span></header><div class="toolbar"><button id="open" disabled>Open tape</button><input id="file" type="file" accept=".gtp,.wav"><select id="tapes" aria-label="Load included tape" disabled><option value="">Load game...</option><option value="Abyss.gtp">Abyss</option><option value="Alien Wave Small.gtp">Alien Wave Small</option><option value="Alien Wave.gtp">Alien Wave</option><option value="Hopper 16k.gtp">Hopper 16k</option><option value="Night Tide.gtp">Night Tide</option><option value="Rally Days.gtp">Rally Days</option><option value="Roof Hopper.gtp">Roof Hopper</option><option value="Skier.gtp">Skier</option><optgroup label="Galaksija Plus"><option value="Elite Plus.gtp">Elite Plus</option><option value="Scuba Dive Plus.gtp">Scuba Dive Plus</option><option value="Manic Miner Plus.gtp">Manic Miner Plus</option><option value="Head over Heels Plus.gtp">Head over Heels Plus</option><option value="Jetpac Plus.gtp">Jetpac Plus</option></optgroup></select><button id="reset" disabled>Reset</button><select id="ram" aria-label="RAM"><option value="22">22 KB · to 7FFFh</option><option value="6">6 KB · original</option><option value="48">48 KB · original</option><option value="54">54 KB · full address space</option><option value="46">Galaksija Plus</option></select><button id="sound">Enable sound</button><button id="pause" disabled>Pause</button><button id="joystick-toggle" class="joystick-toggle" type="button" aria-pressed="false" disabled>Joystick</button></div><div class="display" id="display"><div id="fire-zone" class="game-control fire-zone" hidden><button id="fire-button" class="fire-button" data-key="SPACE" type="button" aria-label="Fire (Space)">FIRE</button></div><canvas id="screen" width="320" height="320" aria-label="Galaksija display"></canvas><div id="stick-zone" class="game-control stick-zone" hidden><div id="stick" class="stick" role="group" aria-label="Joystick (cursor keys)"><span class="stick-mark up" aria-hidden="true">↑</span><span class="stick-mark down" aria-hidden="true">↓</span><span class="stick-mark left" aria-hidden="true">←</span><span class="stick-mark right" aria-hidden="true">→</span><span class="stick-knob" aria-hidden="true"></span></div></div></div><div id="keyboard" class="keyboard" aria-label="Virtual keyboard"></div><p id="joystick-hint" class="hint joystick-hint" hidden>Hold or drag the right joystick to move. Hold FIRE or touch the left half of the display for Space.</p><p class="hint">Use your keyboard or the virtual keys. Space starts Hopper, arrows move, Break returns to BASIC. Tape images load and run automatically. The machine runs at 3.072 MHz and displays a centered 320 × 320 view of the hardware raster.</p><footer>mAIgalaksija is released under the <a href="LICENSE.txt">MIT License</a>. Emulator core and Z80 implementation by Mladen Trišić — <a href="https://github.com/mtrisic/vremeplov">Vremeplov</a> and <a href="https://github.com/mtrisic/gozilog">gozilog</a> (MIT). Historical firmware and included games retain their respective rights.</footer></main><script src="wasm_exec.js"></script><script>
-const $=id=>document.getElementById(id), ctx=$('screen').getContext('2d',{alpha:false}), img=ctx.createImageData(320,320), pixels=new Uint8Array(384*320*4);let ready=false,paused=false, audio, audioFilter, nextAudio=0, last=0,acc=0;const pressed=new Map(),counts=new Map();
+const $=id=>document.getElementById(id), ctx=$('screen').getContext('2d',{alpha:false}), img=ctx.createImageData(320,320), pixels=new Uint8Array(384*320*4);let ready=false,paused=false, audio, nextAudio=0, last=0,acc=0;const pressed=new Map(),counts=new Map();
 function press(k,id){if(!ready||pressed.has(id))return;pressed.set(id,k);let n=counts.get(k)||0;counts.set(k,n+1);if(!n)galKey(k,true);document.querySelectorAll(`[data-key="${k}"]`).forEach(b=>b.classList.add('active'))}
 function release(id){let k=pressed.get(id);if(!k)return;pressed.delete(id);let n=(counts.get(k)||1)-1;if(n){counts.set(k,n);return}counts.delete(k);galKey(k,false);document.querySelectorAll(`[data-key="${k}"]`).forEach(b=>b.classList.remove('active'))}
 function clearKeys(){for(let id of [...pressed.keys()])release(id)}
@@ -63,13 +63,63 @@ addEventListener('blur',releaseJoystick);
 const special={Space:'SPACE',Enter:'ENTER',Escape:'BREAK',Pause:'BREAK',Backspace:'DELETE',Tab:'LIST',AltLeft:'REPEAT',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Semicolon:'SEMI',Quote:'COLON',Equal:'EQUALS',Minus:'EQUALS',Comma:'COMMA',Period:'DOT',Slash:'SLASH'};
 function key(e){return special[e.code]||(/^(Key[A-Z]|Digit[0-9])$/.test(e.code)?e.code.slice(-1):null)}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;let k=key(e);if(k){e.preventDefault();press(k,'k'+e.code)}});addEventListener('keyup',e=>{if(key(e)){e.preventDefault();release('k'+e.code)}});addEventListener('blur',clearKeys);
-async function getTape(name){let r=await fetch(encodeURIComponent(name));if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}
+async function getTape(name){let r=await fetch(encodeURIComponent(name),{cache:'no-cache'});if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}
 function report(message){$('status').textContent=message}
-function reset(){releaseJoystick();clearKeys();let err=galReset(Number($('ram').value));report(err||'READY');nextAudio=0}
-function load(b,name){releaseJoystick();clearKeys();let err=galLoad(b);report(err||name);nextAudio=0}
-$('open').onclick=()=>$('file').click();$('file').onchange=async()=>{let f=$('file').files[0];if(f)load(new Uint8Array(await f.arrayBuffer()),f.name);$('file').value=''};$('tapes').onchange=async()=>{let name=$('tapes').value;$('tapes').value='';$('tapes').blur();if(!name)return;try{if(name==='Hopper 16k.gtp'&&$('ram').value==='6'){$('ram').value='22';reset()}let bytes=await getTape(name);if((name==="Elite Plus.gtp"||name==="Scuba Dive Plus.gtp"||name==="Manic Miner Plus.gtp"||name==="Head over Heels Plus.gtp"||name==="Jetpac Plus.gtp")&&$('ram').value!=="46"){$('ram').value="46";reset()}load(bytes,name)}catch(e){report(e.message)}};$('reset').onclick=reset;$('ram').onchange=reset;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';acc=0;nextAudio=0};
-$('sound').onclick=async()=>{if(!audio){audio=new AudioContext();audioFilter=audio.createBiquadFilter();audioFilter.type='highpass';audioFilter.frequency.value=45;audioFilter.connect(audio.destination);await audio.resume();$('sound').textContent='Mute'}else if(audio.state==='running'){await audio.suspend();$('sound').textContent='Enable sound'}else{await audio.resume();$('sound').textContent='Mute'}nextAudio=0};
-function play(samples){if(!audio||audio.state!=='running'||!samples.length)return;let b=audio.createBuffer(1,samples.length,audio.sampleRate);b.copyToChannel(samples,0);let s=audio.createBufferSource();s.buffer=b;s.connect(audioFilter);if(nextAudio<audio.currentTime||nextAudio>audio.currentTime+.18)nextAudio=audio.currentTime+.05;s.start(nextAudio);nextAudio+=b.duration}
+function reset(){releaseJoystick();clearKeys();let err=galReset(Number($('ram').value));report(err||'READY');clearAudio()}
+function load(b,name){releaseJoystick();clearKeys();let err=galLoad(b);report(err||name);clearAudio()}
+$('open').onclick=()=>$('file').click();$('file').onchange=async()=>{let f=$('file').files[0];if(f)load(new Uint8Array(await f.arrayBuffer()),f.name);$('file').value=''};$('tapes').onchange=async()=>{let name=$('tapes').value;$('tapes').value='';$('tapes').blur();if(!name)return;try{if(name==='Hopper 16k.gtp'&&$('ram').value==='6'){$('ram').value='22';reset()}let bytes=await getTape(name);if((name==="Elite Plus.gtp"||name==="Scuba Dive Plus.gtp"||name==="Manic Miner Plus.gtp"||name==="Head over Heels Plus.gtp"||name==="Jetpac Plus.gtp")&&$('ram').value!=="46"){$('ram').value="46";reset()}load(bytes,name)}catch(e){report(e.message)}};$('reset').onclick=reset;$('ram').onchange=reset;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';acc=0;clearAudio()};
+let previousInput = 0, previousOutput = 0;
+const scheduledAudio = new Set();
+
+function clearAudio() {
+    for (const source of scheduledAudio) source.stop();
+    scheduledAudio.clear();
+    nextAudio = previousInput = previousOutput = 0;
+}
+
+$('sound').onclick = async () => {
+    if (!audio) audio = new AudioContext();
+    else if (audio.state === 'running') {
+        clearAudio();
+        await audio.suspend();
+        $('sound').textContent = 'Enable sound';
+        return;
+    }
+    await audio.resume();
+    $('sound').textContent = 'Mute';
+};
+
+function play(samples) {
+    if (!audio || audio.state !== 'running' || !samples.length) return;
+    // Remove the cassette's DC level in emulated time, before any playback gaps.
+    const decay = Math.exp(-2 * Math.PI * 45 / audio.sampleRate);
+    let audible = false;
+    for (let i = 0; i < samples.length; i++) {
+        const input = samples[i];
+        previousOutput = input - previousInput + decay * previousOutput;
+        previousInput = input;
+        if (Math.abs(previousOutput) < 1e-6) previousOutput = 0;
+        samples[i] = previousOutput;
+        if (previousOutput) audible = true;
+    }
+
+    // Leave room for a late animation frame. Keep silent intervals on the
+    // timeline without starting a new audio source for each silent frame.
+    const now = audio.currentTime;
+    if (nextAudio < now + 0.005) nextAudio = now + 0.08;
+    const start = nextAudio;
+    nextAudio += samples.length / audio.sampleRate;
+    if (!audible) return;
+
+    const buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+    buffer.copyToChannel(samples, 0);
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    scheduledAudio.add(source);
+    source.onended = () => scheduledAudio.delete(source);
+    source.start(start);
+}
 function tick(t){requestAnimationFrame(tick);if(!last)last=t;acc+=Math.min(t-last,100);last=t;if(!ready||paused){acc=0;return}let n=0;while(acc>=20&&n<5){let samples=galStep(pixels,audio?.sampleRate||48000);play(samples);acc-=20;n++}if(n){for(let y=0;y<320;y++)img.data.set(pixels.subarray((y*384+64)*4,(y*384+384)*4),y*320*4);ctx.putImageData(img,0,0)}}
 window.galReady=()=>{ready=true;for(let id of ['open','tapes','reset','pause','joystick-toggle'])$(id).disabled=false;report('READY');requestAnimationFrame(tick)};
 (async()=>{try{let go=new Go(),r=await fetch('galaksija.wasm');if(!r.ok)throw Error('WASM unavailable');let w=await WebAssembly.instantiate(await r.arrayBuffer(),go.importObject);go.run(w.instance)}catch(e){report('Startup failed — '+e.message)}})();
