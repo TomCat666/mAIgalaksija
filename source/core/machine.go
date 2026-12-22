@@ -100,9 +100,10 @@ type Machine struct {
 	ramSize     RAMSize
 	latch       byte
 
-	keys  [keyCount]bool
-	queue []KeyEvent
-	qpos  int
+	keys      [keyCount]bool
+	backspace backspaceInput
+	queue     []KeyEvent
+	qpos      int
 
 	// Tape deck (SPEC.md §3.6, §4.2).
 	tape        *TapeSchedule
@@ -292,7 +293,7 @@ func (m *Machine) periphRead(addr uint16) byte {
 		}
 		return 0xFF
 	}
-	if m.keys[off] {
+	if m.keys[off] || m.backspaceDown(Key(off)) {
 		return 0xFE
 	}
 	return 0xFF
@@ -339,6 +340,7 @@ func (m *Machine) Tstates() uint64 { return m.tstates }
 // hardware reset button.
 func (m *Machine) Reset() {
 	m.journal(histEvent{kind: histReset})
+	m.CancelBackspace()
 	m.cpu.Reset()
 	if m.plus {
 		m.psg.reset()

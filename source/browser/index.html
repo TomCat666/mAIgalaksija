@@ -8,7 +8,7 @@
 const $=id=>document.getElementById(id), ctx=$('screen').getContext('2d',{alpha:false}), img=ctx.createImageData(320,320), pixels=new Uint8Array(384*320*4);let ready=false,paused=false, audio, nextAudio=0, last=0,acc=0;const pressed=new Map(),counts=new Map();
 function press(k,id){if(!ready||pressed.has(id))return;pressed.set(id,k);let n=counts.get(k)||0;counts.set(k,n+1);if(!n)galKey(k,true);document.querySelectorAll(`[data-key="${k}"]`).forEach(b=>b.classList.add('active'))}
 function release(id){let k=pressed.get(id);if(!k)return;pressed.delete(id);let n=(counts.get(k)||1)-1;if(n){counts.set(k,n);return}counts.delete(k);galKey(k,false);document.querySelectorAll(`[data-key="${k}"]`).forEach(b=>b.classList.remove('active'))}
-function clearKeys(){for(let id of [...pressed.keys()])release(id)}
+function clearKeys(){for(let id of [...pressed.keys()])release(id);if(ready)galKey('CANCEL_BACKSPACE',false)}
 const rows=['1 2 3 4 5 6 7 8 9 0','Q W E R T Y U I O P','A S D F G H J K L ENTER','SHIFT Z X C V B N M COMMA DOT DELETE','BREAK LIST REPEAT SEMI COLON EQUALS SLASH'];const labels={ENTER:'Enter',SHIFT:'Shift',DELETE:'Del',BREAK:'Break',LIST:'List',REPEAT:'Rep',SPACE:'Space',COMMA:',',DOT:'.',SEMI:';',COLON:':',EQUALS:'=',SLASH:'/',UP:'↑',DOWN:'↓',LEFT:'←',RIGHT:'→'};
 function createKey(k,extraClass=''){
   const b=document.createElement('button');b.type='button';b.dataset.key=k;b.textContent=labels[k]||k;b.className='key'+(extraClass?' '+extraClass:'');
@@ -60,7 +60,7 @@ gameScreen.addEventListener('pointerdown',e=>{
 for(const event of ['pointerup','pointercancel','lostpointercapture'])gameScreen.addEventListener(event,e=>release('fire-'+e.pointerId));
 $('joystick-toggle').onclick=()=>{releaseJoystick();clearKeys();joystickMode=!joystickMode;$('joystick-toggle').setAttribute('aria-pressed',String(joystickMode));$('joystick-toggle').textContent=joystickMode?'Keyboard':'Joystick';$('display').classList.toggle('joystick-mode',joystickMode);$('keyboard').hidden=joystickMode;fireZone.hidden=!joystickMode;stickZone.hidden=!joystickMode;$('joystick-hint').hidden=!joystickMode;$('joystick-toggle').blur()};
 addEventListener('blur',releaseJoystick);
-const special={Space:'SPACE',Enter:'ENTER',Escape:'BREAK',Pause:'BREAK',Backspace:'DELETE',Tab:'LIST',AltLeft:'REPEAT',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Semicolon:'SEMI',Quote:'COLON',Equal:'EQUALS',Minus:'EQUALS',Comma:'COMMA',Period:'DOT',Slash:'SLASH'};
+const special={Space:'SPACE',Enter:'ENTER',Escape:'BREAK',Pause:'BREAK',Backspace:'BACKSPACE',Delete:'DELETE',Tab:'LIST',AltLeft:'REPEAT',ShiftLeft:'SHIFT',ShiftRight:'SHIFT',ArrowUp:'UP',ArrowDown:'DOWN',ArrowLeft:'LEFT',ArrowRight:'RIGHT',Semicolon:'SEMI',Quote:'COLON',Equal:'EQUALS',Minus:'EQUALS',Comma:'COMMA',Period:'DOT',Slash:'SLASH'};
 function key(e){return special[e.code]||(/^(Key[A-Z]|Digit[0-9])$/.test(e.code)?e.code.slice(-1):null)}
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;let k=key(e);if(k){e.preventDefault();press(k,'k'+e.code)}});addEventListener('keyup',e=>{if(key(e)){e.preventDefault();release('k'+e.code)}});addEventListener('blur',clearKeys);
 async function getTape(name){let r=await fetch(encodeURIComponent(name),{cache:'no-cache'});if(!r.ok)throw Error("Tape unavailable");return new Uint8Array(await r.arrayBuffer())}

@@ -11,7 +11,9 @@ Run `mAIgalaksija.exe` directly. No installer, DirectX wrapper, SDL, graphics fr
 - File → Open tape loads and starts a `.GTP` or compatible `.WAV` image. A file can also be supplied as a command-line argument.
 - Machine → Reset, Pause / Resume, Toggle sound, 6 KB RAM, 22 KB RAM, 48 KB RAM, 54 KB RAM, or Galaksija Plus.
 - The default configuration has RAM from 2800h to 7FFFh, suitable for Hopper 16K. Choose 6 KB for an original machine.
-- Physical keyboard mapping includes letters, numbers, arrows, Space, Enter, Shift, Escape/Pause (Break), Backspace (Delete), Tab (List) and Alt (Repeat).
+- Physical keyboard mapping includes letters, numbers, arrows, Space, Enter, Shift, Escape/Pause (Break), Delete (DEL), Tab (List) and Alt (Repeat).
+
+On Windows and in the browser, Backspace holds Left in standard modes. In Plus mode it sends 70 ms of Left, a 70 ms gap and 70 ms of DEL. Holding Backspace repeats the sequence. A tap completes one sequence. The physical Delete key and on-screen Del still send DEL directly.
 
 For Hopper, choose 22 KB, open `browser/Hopper 16k.gtp`, press Space and use arrows. The original `browser/HOPPER.GTP` also works with the 6 KB setting.
 

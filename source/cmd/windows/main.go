@@ -136,6 +136,9 @@ func draw() {
 	u("InvalidateRect").Call(hwnd, 0, 0)
 }
 func releaseKeys() {
+	if m != nil {
+		m.CancelBackspace()
+	}
 	for vk, k := range held {
 		m.ReleaseKey(k)
 		delete(held, vk)
@@ -193,7 +196,7 @@ func mapKey(v uintptr) (core.Key, bool) {
 	if v >= '0' && v <= '9' {
 		return core.Key0 + core.Key(v-'0'), true
 	}
-	k, ok := map[uintptr]core.Key{0x20: core.KeySpace, 0x26: core.KeyUp, 0x28: core.KeyDown, 0x25: core.KeyLeft, 0x27: core.KeyRight, 0x0d: core.KeyEnter, 0x08: core.KeyDelete, 0x10: core.KeyShift, 0x1b: core.KeyBreak, 0x13: core.KeyBreak, 0x09: core.KeyList, 0x12: core.KeyRepeat, 0xba: core.KeySemicolon, 0xde: core.KeyColon, 0xbc: core.KeyComma, 0xbb: core.KeyEquals, 0xbd: core.KeyEquals, 0xbe: core.KeyDot, 0xbf: core.KeySlash}[v]
+	k, ok := map[uintptr]core.Key{0x20: core.KeySpace, 0x26: core.KeyUp, 0x28: core.KeyDown, 0x25: core.KeyLeft, 0x27: core.KeyRight, 0x0d: core.KeyEnter, 0x2e: core.KeyDelete, 0x10: core.KeyShift, 0x1b: core.KeyBreak, 0x13: core.KeyBreak, 0x09: core.KeyList, 0x12: core.KeyRepeat, 0xba: core.KeySemicolon, 0xde: core.KeyColon, 0xbc: core.KeyComma, 0xbb: core.KeyEquals, 0xbd: core.KeyEquals, 0xbe: core.KeyDot, 0xbf: core.KeySlash}[v]
 	return k, ok
 }
 func tick() {
@@ -242,6 +245,12 @@ func callback(h uintptr, msg uint32, w, l uintptr) uintptr {
 		}
 		return 0
 	case 0x0100, 0x0104:
+		if w == 0x08 {
+			if l&(1<<30) == 0 {
+				m.SetBackspace(true)
+			}
+			return 0
+		}
 		if k, ok := mapKey(w); ok {
 			if _, exists := held[w]; !exists {
 				held[w] = k
@@ -250,6 +259,10 @@ func callback(h uintptr, msg uint32, w, l uintptr) uintptr {
 			return 0
 		}
 	case 0x0101, 0x0105:
+		if w == 0x08 {
+			m.SetBackspace(false)
+			return 0
+		}
 		if k, ok := held[w]; ok {
 			delete(held, w)
 			m.ReleaseKey(k)

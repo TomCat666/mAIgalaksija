@@ -42,6 +42,14 @@ func main() {
 		return ""
 	})
 	bind("galKey", func(_ js.Value, args []js.Value) any {
+		switch args[0].String() {
+		case "BACKSPACE":
+			m.SetBackspace(args[1].Bool())
+			return nil
+		case "CANCEL_BACKSPACE":
+			m.CancelBackspace()
+			return nil
+		}
 		k, e := core.ParseKey(args[0].String())
 		if e == nil {
 			if args[1].Bool() {
