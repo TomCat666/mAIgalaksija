@@ -167,6 +167,10 @@ func loadFile(name string) {
 	b, e := os.ReadFile(name)
 	if e == nil {
 		releaseKeys()
+		if need := machine.ModeFor(filepath.Base(name), b, mode); need != mode {
+			mode = need
+			reset()
+		}
 		e = machine.Load(m, b)
 	}
 	if e != nil {

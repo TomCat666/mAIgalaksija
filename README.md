@@ -19,9 +19,16 @@ For Hopper, choose 22 KB, open `browser/Hopper 16k.gtp`, press Space and use arr
 
 ## Browser
 
-Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and seven included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose Abyss, Alien Wave, Alien Wave Small, Hopper 16k, Night Tide, Rally Days, Roof Hopper or Skier from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
+Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the WebAssembly emulator, ROMs and the included games, so it works offline and can be copied to another computer as one file. Click Enable sound to start Web Audio. Choose a game from Load game. Each game loads and runs automatically. Click **Joystick** for a right-side eight-direction cursor-key joystick and left-side Space/fire control; touch the left half of the game display to fire as well. Click **Keyboard** to return to the virtual keyboard. Multi-touch allows movement and fire simultaneously. The virtual keyboard supports mouse and touch, including a toggleable virtual Shift key, and the physical keyboard works too.
 
 The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
+
+Opening a tape selects the machine it needs: Galaksija Plus for programs that use its sound chip, or more RAM when the program does not fit into the selected machine.
+
+Load game lists these games in alphabetical order:
+
+- Galaksija: Abyss, Alien Wave, Alien Wave Small, Hobbit, Hopper 16k, Night Tide, Rally Days, Roof Hopper, Skier.
+- Galaksija Plus: Alien 8, Atic Atac, Back to Skool, Batty, Castle Master II: The Crypt, Chase H.Q., Contact Sam Cruise, Cybernoid, Dun Darach, Dynamite Dan, Dynamite Dan II, Elite, Fairlight, Gunfright, Head over Heels, Hobbit, Hungry Horace, Jet Set Willy, Jetpac, Knight Lore, Manic Miner, Sabre Wulf, Scuba Dive, Skool Daze, Splitting Images, The Great Escape, The Way of the Exploding Fist, Tir Na Nog, Underwurlde, West Bank. "Plus" is added to their names, and the emulator switches to the Plus by itself.
 
 ## Tape deck
 
@@ -62,7 +69,7 @@ The script rebuilds the native executable, browser WASM files and self-contained
 
 - Machine core adapted from [Vremeplov](https://github.com/mtrisic/vremeplov), commit `b2a39f5c8cf186cd13fc84db48c583f02a48fd16`, by Mladen Trišić (MIT). Its [gozilog](https://github.com/mtrisic/gozilog) v1.1.1 Z80 core is included under MIT as well.
 - Hardware references include [MAME Galaksija driver](https://github.com/mamedev/mame/blob/master/src/mame/sfrj/galaxy.cpp) and the [Galaksija ROM C listing](https://github.com/DigitalVS/Galaksija-Resources/blob/main/ROM%20Source/ROM-C.asm). The native and browser frontends and Plus extension here were written for mAIgalaksija.
-- [Hopper](https://github.com/TomCat666/galaksija-hopper) is supplied by the user. The included Hopper 16K is the attached tape file.
+- Hopper is supplied by the user. The included Hopper 16K is the attached tape file.
 - Historical ROM images and their provenance are documented under `source/roms/PROVENANCE.md`. The firmware images have no explicit license in the preservation repository.
 
 See `verification/` for captured Windows and browser output and the Plus graphics comparison.

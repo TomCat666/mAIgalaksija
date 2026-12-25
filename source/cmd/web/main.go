@@ -33,6 +33,11 @@ func main() {
 		m = n
 		return ""
 	})
+	bind("galMode", func(_ js.Value, args []js.Value) any {
+		b := make([]byte, args[0].Length())
+		js.CopyBytesToGo(b, args[0])
+		return machine.ModeFor(args[2].String(), b, args[1].Int())
+	})
 	bind("galLoad", func(_ js.Value, args []js.Value) any {
 		b := make([]byte, args[0].Length())
 		js.CopyBytesToGo(b, args[0])
