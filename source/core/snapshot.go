@@ -33,6 +33,9 @@ type Snapshot struct {
 	TapeOrigin  uint64
 	TapePlaying bool
 
+	Cassette *Cassette // tape in the deck, nil when empty (shared; never changes)
+	Deck     DeckState
+
 	ShReg                            byte
 	CharCode                         byte
 	PrevRfsh                         bool
@@ -58,6 +61,8 @@ func (m *Machine) Snapshot() *Snapshot {
 		Queue:       append([]KeyEvent(nil), m.queue[m.qpos:]...),
 		TapeOrigin:  m.tapeOrigin,
 		TapePlaying: m.tapePlaying,
+		Cassette:    m.cassette,
+		Deck:        m.deck,
 		ShReg:       m.shreg,
 		CharCode:    m.charCode,
 		PrevRfsh:    m.prevRfsh,
@@ -112,6 +117,7 @@ func (m *Machine) Restore(s *Snapshot) error {
 	}
 	m.tapeOrigin = s.TapeOrigin
 	m.tapePlaying = s.TapePlaying
+	m.cassette, m.deck = s.Cassette, s.Deck
 	m.shreg = s.ShReg
 	m.charCode = s.CharCode
 	m.prevRfsh = s.PrevRfsh

@@ -26,11 +26,11 @@ func main() {
 		panic(err)
 	}
 	bind("galReset", func(_ js.Value, args []js.Value) any {
-		var e error
-		m, e = machine.NewMode(args[0].Int())
+		n, e := machine.Reboot(m, args[0].Int())
 		if e != nil {
 			return e.Error()
 		}
+		m = n
 		return ""
 	})
 	bind("galLoad", func(_ js.Value, args []js.Value) any {
@@ -40,6 +40,26 @@ func main() {
 			return e.Error()
 		}
 		return ""
+	})
+	// The tape in the deck: its block names, then the state of the deck.
+	bind("galBlocks", func(_ js.Value, _ []js.Value) any {
+		names := []any{}
+		for _, name := range machine.BlockNames(m) {
+			names = append(names, name)
+		}
+		return names
+	})
+	bind("galDeck", func(_ js.Value, _ []js.Value) any {
+		d := m.Deck()
+		return map[string]any{"block": d.Block, "playing": d.Playing, "gaveUp": d.GaveUp}
+	})
+	bind("galBlock", func(_ js.Value, args []js.Value) any {
+		m.SelectBlock(args[0].Int())
+		return nil
+	})
+	bind("galPlay", func(_ js.Value, _ []js.Value) any {
+		machine.ToggleDeck(m)
+		return nil
 	})
 	bind("galKey", func(_ js.Value, args []js.Value) any {
 		switch args[0].String() {

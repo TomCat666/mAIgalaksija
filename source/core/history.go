@@ -29,6 +29,7 @@ const (
 	histStopTape
 	histReset
 	histLoadBinary
+	histDeck
 )
 
 // histEvent is one journaled external input at boundary t.
@@ -40,6 +41,9 @@ type histEvent struct {
 	tape  *TapeSchedule // histInsertTape (shared; schedules are immutable)
 	addr  uint16        // histLoadBinary
 	data  []byte        // histLoadBinary
+
+	cassette *Cassette // histDeck
+	deck     DeckState // histDeck
 }
 
 // journal records an external input at the current T-state. No-op when
@@ -129,6 +133,8 @@ func (m *Machine) applyHistEvent(e histEvent) {
 		m.StopTape()
 	case histReset:
 		m.Reset()
+	case histDeck:
+		m.setDeck(e.cassette, e.deck)
 	case histLoadBinary:
 		m.LoadBinary(e.addr, e.data) //nolint:errcheck // succeeded originally
 	}

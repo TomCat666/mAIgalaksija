@@ -110,6 +110,10 @@ type Machine struct {
 	tapeOrigin  uint64
 	tapePlaying bool
 
+	// Tape deck with a whole cassette (deck.go).
+	cassette *Cassette
+	deck     DeckState
+
 	// Tape recorder (SAVE capture; tape.go) — observational, excluded
 	// from snapshots.
 	recording bool
@@ -213,8 +217,9 @@ func New(cfg Config) (*Machine, error) {
 	return m, nil
 }
 
-// MemRead implements z80.Bus. It is side-effect free and is also used
-// internally for the refresh-time video fetch.
+// MemRead implements z80.Bus. It is also used internally for the
+// refresh-time video fetch. Its only side effect is that the tape deck
+// notices reads of the tape input.
 func (m *Machine) MemRead(addr uint16) byte {
 	switch {
 	case m.plus && addr >= 0xE000:
@@ -288,7 +293,7 @@ func (m *Machine) periphRead(addr uint16) byte {
 	}
 	if off == comparatorOffset {
 		// Tape comparator: D0 low while a pulse passes the head.
-		if m.comparatorActive() {
+		if m.deckHeard() || m.comparatorActive() {
 			return 0xFE
 		}
 		return 0xFF
@@ -341,6 +346,7 @@ func (m *Machine) Tstates() uint64 { return m.tstates }
 func (m *Machine) Reset() {
 	m.journal(histEvent{kind: histReset})
 	m.CancelBackspace()
+	m.deck.Playing, m.deck.Held, m.deck.GaveUp = false, false, false
 	m.cpu.Reset()
 	if m.plus {
 		m.psg.reset()
@@ -356,6 +362,9 @@ func (m *Machine) StepInstruction() int {
 		m.histSnapshot()
 	}
 	m.drainKeyQueue()
+	if m.cassette != nil {
+		m.deckStep()
+	}
 	return m.cpu.Step()
 }
 

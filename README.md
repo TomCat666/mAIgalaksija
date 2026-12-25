@@ -23,6 +23,18 @@ Open `mAIgalaksija.html` in a current desktop or mobile browser. It contains the
 
 The `browser/` directory also contains the conventional, separate HTML/WASM files for hosting on any static web server; include the directory's files together. No backend is needed. Use the single HTML file when launching straight from the filesystem.
 
+## Tape deck
+
+A tape stays in the deck after its first program has been loaded and started. The deck knows which block it is at, so a program can load its next part from the same tape without help:
+
+- When a program calls the byte reader of ROM A, the deck supplies the bytes directly. A block passes in about a second, and blocks the program skips pass even faster. With a name in front of each block this works almost like a disk.
+- A program with its own tape routine gets ordinary pulses in real time. The deck starts when such a program listens, provided the tape has more blocks after the first program.
+- After the last block the tape is rewound, so a block that has already gone by is found again. If nothing on the whole tape fits, the deck stops.
+
+A program ends, and the parts it loads itself begin, where a name block follows data. A tape without such a name is loaded completely, as before.
+
+On Windows the Tape menu lists the blocks, marks the current one, winds to the one you choose and has Play / Stop. In the browser the same controls appear under the toolbar for tapes with more than one block. Reset keeps the tape in the deck and rewinds it.
+
 ## Timing and hardware
 
 - 3,072,000 Z80 T-states per second; 192 T-states per scanline; 320 scanlines per 50 Hz frame; two pixels per T-state.

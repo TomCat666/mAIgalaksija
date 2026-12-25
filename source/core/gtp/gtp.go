@@ -101,6 +101,9 @@ func Parse(data []byte) (*File, error) {
 	return f, nil
 }
 
+// Name returns the text of a name block.
+func (b *Block) Name() string { return cString(b.Payload) }
+
 // Section decodes a standard or turbo block's payload and validates its
 // checksum (the two share one layout; see the package comment).
 func (b *Block) Section() (*Section, error) {

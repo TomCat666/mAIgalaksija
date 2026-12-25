@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"syscall"
 	"time"
 	"unsafe"
@@ -100,6 +101,8 @@ const (
 	cmdPlus  = 107
 	cmd48    = 108
 	cmd54    = 109
+	cmdPlay  = 110
+	cmdBlock = 1000 // and up: the blocks of the tape
 )
 
 func showError(e error) { u("MessageBoxW").Call(hwnd, text(e.Error()), text("mAIgalaksija"), 0x10) }
@@ -146,12 +149,12 @@ func releaseKeys() {
 }
 func reset() {
 	releaseKeys()
-	var e error
-	m, e = machine.NewMode(mode)
+	n, e := machine.Reboot(m, mode)
 	if e != nil {
 		showError(e)
 		return
 	}
+	m = n
 	if audio != nil {
 		audio.flush()
 	}
@@ -177,6 +180,43 @@ func loadFile(name string) {
 	draw()
 	last = time.Now()
 	elapsed = 0
+}
+// tapeMenu is the Tape menu: Play or stop, then every block of the tape.
+var tapeMenu uintptr
+var shownTape *core.Cassette
+var shownDeck core.DeckState
+
+// showDeck brings the Tape menu in line with the deck.
+func showDeck() {
+	c, d := m.Cassette(), m.Deck()
+	if c != shownTape {
+		for {
+			if r, _, _ := u("DeleteMenu").Call(tapeMenu, 0, 0x400); r == 0 {
+				break
+			}
+		}
+		appendMenu(tapeMenu, cmdPlay, "&Play / Stop")
+		u("AppendMenuW").Call(tapeMenu, 0x800, 0, 0)
+		for i, name := range machine.BlockNames(m) {
+			appendMenu(tapeMenu, cmdBlock+i, fmt.Sprintf("%d  %s", i+1, strings.ReplaceAll(name, "&", "&&")))
+		}
+	} else if d.Playing == shownDeck.Playing && d.Block == shownDeck.Block {
+		return
+	}
+	shownTape, shownDeck = c, d
+	check := func(id int, on bool) {
+		f := uintptr(0)
+		if on {
+			f = 8
+		}
+		u("CheckMenuItem").Call(tapeMenu, uintptr(id), f)
+	}
+	check(cmdPlay, d.Playing)
+	if c != nil {
+		for i := range c.Blocks {
+			check(cmdBlock+i, i == d.Block)
+		}
+	}
 }
 func openTape() {
 	var buf [32768]uint16
@@ -222,6 +262,7 @@ func tick() {
 	}
 	if n > 0 {
 		draw()
+		showDeck()
 	}
 }
 func callback(h uintptr, msg uint32, w, l uintptr) uintptr {
@@ -269,6 +310,11 @@ func callback(h uintptr, msg uint32, w, l uintptr) uintptr {
 			return 0
 		}
 	case 0x0111:
+		if id := int(w & 0xffff); id >= cmdBlock {
+			m.SelectBlock(id - cmdBlock)
+			showDeck()
+			return 0
+		}
 		switch int(w & 0xffff) {
 		case cmdOpen:
 			openTape()
@@ -313,6 +359,9 @@ func callback(h uintptr, msg uint32, w, l uintptr) uintptr {
 		case cmdPlus:
 			mode = 46
 			reset()
+		case cmdPlay:
+			machine.ToggleDeck(m)
+			showDeck()
 		case cmdExit:
 			u("DestroyWindow").Call(h)
 		}
@@ -364,6 +413,9 @@ func main() {
 	appendMenu(machineMenu, cmdPlus, "Galaksija Plus")
 	u("AppendMenuW").Call(menu, 0x10, file, text("&File"))
 	u("AppendMenuW").Call(menu, 0x10, machineMenu, text("&Machine"))
+	tapeMenu, _, _ = u("CreatePopupMenu").Call()
+	appendMenu(tapeMenu, cmdPlay, "&Play / Stop")
+	u("AppendMenuW").Call(menu, 0x10, tapeMenu, text("&Tape"))
 	hwnd, _, _ = u("CreateWindowExW").Call(0, class.ClassName, text("mAIgalaksija — READY"), 0x00CF0000, 0x80000000, 0x80000000, 800, 715, 0, menu, instance, 0)
 	runtime.KeepAlive(className)
 	if hwnd == 0 {
