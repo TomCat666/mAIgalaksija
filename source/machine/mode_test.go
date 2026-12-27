@@ -49,7 +49,7 @@ func TestModeFor(t *testing.T) {
 }
 
 func TestModeForIncludedTapes(t *testing.T) {
-	want := map[string]int{"Abyss.gtp": 22, "Deathchase 3D.gtp": 22, "Hopper 16k.gtp": 22, "Hobbit.gtp": 48, "Skier.gtp": 22, "Roof Hopper.gtp": 22}
+	want := map[string]int{"Abyss.gtp": 22, "Deathchase 3D.gtp": 22, "Fred.gtp": 22, "Hopper 16k.gtp": 22, "Hobbit.gtp": 48, "Skier.gtp": 22, "Roof Hopper.gtp": 22}
 	plus, err := filepath.Glob(filepath.Join("..", "..", "browser", "* Plus.gtp"))
 	if err != nil || len(plus) == 0 {
 		t.Fatal("no Plus tapes", err)
