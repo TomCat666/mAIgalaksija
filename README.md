@@ -28,7 +28,7 @@ Opening a tape selects the machine it needs: Galaksija Plus for programs that us
 Load game lists these games in alphabetical order:
 
 - Galaksija: Abyss, Alien Wave, Alien Wave Small, Deathchase 3D, Hobbit, Hopper 16k, Night Tide, Rally Days, Roof Hopper, Skier.
-- Galaksija Plus: Alien 8, Atic Atac, Back to Skool, Batty, Castle Master II: The Crypt, Chase H.Q., Contact Sam Cruise, Cybernoid, Dun Darach, Dynamite Dan, Dynamite Dan II, Elite, Fairlight, Gunfright, Head over Heels, Hobbit, Hungry Horace, Jet Set Willy, Jetpac, Knight Lore, Manic Miner, Sabre Wulf, Scuba Dive, Skool Daze, Splitting Images, The Great Escape, The Way of the Exploding Fist, Tir Na Nog, Underwurlde, West Bank. "Plus" is added to their names, and the emulator switches to the Plus by itself.
+- Galaksija Plus: Alien 8, Atic Atac, Back to Skool, Batty, Castle Master II: The Crypt, Chase H.Q., Contact Sam Cruise, Cybernoid, Deathchase, Dun Darach, Dynamite Dan, Dynamite Dan II, Elite, Fairlight, Gunfright, Head over Heels, Hobbit, Hungry Horace, Jet Set Willy, Jetpac, Knight Lore, Manic Miner, Sabre Wulf, Scuba Dive, Skool Daze, Splitting Images, The Great Escape, The Way of the Exploding Fist, Tir Na Nog, Underwurlde, West Bank. "Plus" is added to their names, and the emulator switches to the Plus by itself.
 
 ## Tape deck
 
